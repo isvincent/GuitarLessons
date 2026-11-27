@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f6fa">
+<meta name="description" content="互動 3D 木吉他、和弦練習、麥克風調音與《梅岡寄情》彈奏範例。">
+<meta name="guitar-lab-app" content="guitar-lab">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="吉他練習室">
+<title>吉他練習室｜3D 吉他教學</title>
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand"><span class="brand-mark" data-icon="music" aria-hidden="true"></span>吉他練習室</div>
+    <div class="header-actions">
+      <button id="pwa-open" class="sound pwa-open" type="button" aria-haspopup="dialog">安裝 App</button>
+    <button id="sound" type="button" class="sound" aria-pressed="false"><span class="ico" data-icon="sound" aria-hidden="true"></span><span id="sound-label">開啟音效</span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>吉他練習室</h1>
+    <p>轉動木吉他、撥響六條弦，從第一個和弦開始練習。</p>
+  </div>
+  <div class="workspace">
+    <section class="stage" aria-labelledby="stage-title">
+      <div class="stage-top">
+        <h2 id="stage-title"><span class="ico" data-icon="cube" aria-hidden="true"></span>3D 木吉他</h2>
+        <span class="tuning">標準調弦 E A D G B E</span>
+      </div>
+      <div id="viewport" class="viewport">
+        <div id="canvas-error" class="canvas-error" hidden>這個瀏覽器目前無法顯示 3D。仍可使用下方指板與和弦練習。</div>
+        <div class="stage-note"><span class="ico" data-icon="wave" aria-hidden="true"></span><span id="last-note">點擊琴弦試音</span></div>
+        <div class="stage-tools">
+          <button id="zoom-out" type="button" class="tool" title="縮小" aria-label="縮小"><span class="ico" data-icon="minus" aria-hidden="true"></span></button>
+          <button id="zoom-in" type="button" class="tool" title="放大" aria-label="放大"><span class="ico" data-icon="plus" aria-hidden="true"></span></button>
+          <button id="reset-view" type="button" class="tool" title="回到全景" aria-label="回到全景"><span class="ico" data-icon="reset" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <span class="desktop-help"><span class="ico" data-icon="cursor" aria-hidden="true"></span>拖曳旋轉　滾輪縮放</span>
+        <span class="mobile-help"><span class="ico" data-icon="cursor" aria-hidden="true"></span>單指旋轉・雙指縮放</span>
+        <span id="stage-mode"><span class="ico" data-icon="music" aria-hidden="true"></span><span>點琴身琴弦試聽和弦音</span></span>
+      </div>
+    </section>
+    <section class="lesson" aria-label="吉他入門課程">
+      <div class="tabs" role="tablist" aria-label="學習模式">
+        <button type="button" role="tab" id="tab-chords" class="tab" aria-controls="chords" aria-selected="true">和弦練習</button>
+        <button type="button" role="tab" id="tab-parts" class="tab" aria-controls="parts" aria-selected="false" tabindex="-1">認識構造</button>
+        <button type="button" role="tab" id="tab-song" class="tab" aria-controls="song" aria-selected="false" tabindex="-1">曲目練習</button>
+        <button type="button" role="tab" id="tab-tuner" class="tab" aria-controls="tuner" aria-selected="false" tabindex="-1">調音器</button>
+        <button type="button" role="tab" id="tab-quiz" class="tab" aria-controls="quiz" aria-selected="false" tabindex="-1">小測驗</button>
+      </div>
+      <div class="pane" id="chords" role="tabpanel" aria-labelledby="tab-chords">
+        <div class="pane-intro"><h2>和弦與音色</h2><p>選和弦對照琴頸指位，再切換音色試聽。</p></div>
+        <div class="chord-tools">
+          <label class="field" for="chord-group">類型<select id="chord-group"><option value="basics">入門開放和弦</option><option value="color">七和弦與掛留</option><option value="barre">封閉與進階</option></select></label>
+          <label class="field" for="voice">音色<select id="voice"></select></label>
+        </div>
+        <div id="chord-picker" class="chord-picker" aria-label="選擇和弦"></div>
+        <div class="chord-card">
+          <div><div id="chord-big" class="chord-big">C</div><div id="chord-title" class="chord-title">C 大和弦</div><div id="chord-tones" class="chord-tones">組成音 C・E・G</div></div>
+          <svg id="diagram" viewBox="0 0 168 164" role="img" aria-label="C 和弦指法圖"></svg>
+        </div>
+        <p class="chord-key">○ 空弦　× 略過　數字為手指　橫線為橫按</p>
+        <p id="chord-hint" class="chord-hint"></p>
+        <div class="actions">
+          <button id="strum" type="button" class="primary"><span class="ico" data-icon="play" aria-hidden="true"></span>下刷和弦</button>
+          <button id="arpeggio" type="button" class="secondary"><span class="ico" data-icon="wave" aria-hidden="true"></span>逐弦試聽</button>
+        </div>
+      </div>
+      <div class="pane" id="parts" role="tabpanel" aria-labelledby="tab-parts" hidden>
+        <div class="pane-intro"><h2>木吉他的構造</h2><p>點選模型上的紫色標記，看看各部位的作用。</p></div>
+        <div id="part-list" class="part-list"></div>
+        <div id="part-detail" class="part-detail" role="status"></div>
+      </div>
+      <div class="pane" id="song" role="tabpanel" aria-labelledby="tab-song" hidden>
+        <div class="pane-intro">
+          <h2 class="song-title">梅岡寄情</h2>
+          <p>李子恆 詞曲　｜　4/4 拍　｜　16 小節</p>
+        </div>
+        <div class="song-selects">
+          <label class="field" for="song-range">段落<select id="song-range"><option value="all">全曲 1–16</option><option value="1">第 1–4 小節</option><option value="2">第 5–8 小節</option><option value="3">第 9–12 小節</option><option value="4">第 13–16 小節</option></select></label>
+          <label class="field" for="song-track">聲部<select id="song-track"><option value="melody">單音旋律</option><option value="both">旋律＋伴奏</option><option value="chords">刷弦伴奏</option></select></label>
+        </div>
+        <label class="song-tempo" for="song-tempo">速度<input type="range" id="song-tempo" min="44" max="120" value="76" step="1"><output id="song-bpm" for="song-tempo">76 BPM</output></label>
+        <div class="song-now">
+          <div class="song-now-top"><strong id="song-measure">第 1 小節</strong><span id="song-time">0:00 / 0:50</span></div>
+          <progress class="song-progress" id="song-progress" value="0" max="100" aria-label="段落播放進度"></progress>
+          <p class="song-note-status" id="song-note-status">按下播放，跟著六線譜找指位。</p>
+        </div>
+        <div class="song-player-actions">
+          <button id="song-play" type="button" class="primary"><span class="ico" data-icon="play" aria-hidden="true"></span><span id="song-play-label">播放</span></button>
+          <button id="song-reset" type="button" class="secondary"><span class="ico" data-icon="reset" aria-hidden="true"></span>回到起點</button>
+          <button id="song-loop" type="button" class="secondary song-loop" aria-pressed="false">循環</button>
+        </div>
+        <p class="song-disclosure">旋律與節奏依原譜。吉他指位、伴奏和弦及播放速度為教學安排。音色沿用「和弦練習」的選擇。</p>
+      </div>
+      <div class="pane" id="tuner" role="tabpanel" aria-labelledby="tab-tuner" hidden>
+        <div class="pane-intro"><h2>吉他調音器</h2><p>一次撥一條空弦，讀出音高與目標的差距。</p></div>
+        <div class="chord-tools">
+          <label class="field" for="tuner-tuning">調弦<select id="tuner-tuning"><option value="standard">標準 EADGBE</option><option value="dropD">Drop D</option></select></label>
+          <label class="field" for="tuner-mode">辨識<select id="tuner-mode"><option value="auto">自動選弦</option><option value="manual">手動選弦</option></select></label>
+        </div>
+        <div class="tuner-strings" id="tuner-strings" aria-label="選擇目標弦"></div>
+        <div class="tuner-meter" id="tuner-meter" aria-label="調音讀值">
+          <div class="tuner-readout">
+            <div><small>目標</small><strong id="tuner-target" class="tuner-target-note">E2</strong><span id="tuner-target-hz" class="tuner-note">82.41 Hz</span></div>
+            <div><small>偵測到的音</small><strong id="tuner-current" class="tuner-target-note">—</strong><span id="tuner-current-hz" class="tuner-note">— Hz</span></div>
+          </div>
+          <div class="tuner-track" aria-hidden="true"><span id="tuner-needle" class="tuner-needle" hidden></span></div>
+          <div class="tuner-scale" aria-hidden="true"><span>偏低 −50</span><span>準確 0</span><span>偏高 +50</span></div>
+          <p id="tuner-feedback" class="tuner-feedback" aria-live="off">等待撥弦</p>
+        </div>
+        <p id="tuner-status" class="tuner-status" role="status">開啟麥克風後再撥弦。</p>
+        <div class="actions">
+          <button id="tuner-mic" type="button" class="primary"><span class="ico" data-icon="mic" aria-hidden="true"></span><span id="tuner-mic-label">開啟麥克風</span></button>
+          <button id="tuner-ref" type="button" class="secondary"><span class="ico" data-icon="play" aria-hidden="true"></span>播放參考音</button>
+        </div>
+        <p class="tuner-explain">收音只在裝置上分析。切換分頁會停止收音。調弦設定只套用於調音器。</p>
+      </div>
+      <div class="pane" id="quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div class="pane-intro"><h2 id="quiz-title">小測驗</h2><p id="quiz-stats" class="quiz-stats"></p></div>
+        <h3 id="quiz-question" class="quiz-question"></h3>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback" role="status" hidden></div>
+        <button id="quiz-next" type="button" class="primary" hidden>下一題</button>
+      </div>
+    </section>
+  </div>
+  <section class="song-sheet" id="song-sheet" aria-labelledby="song-sheet-title" hidden>
+    <h2 id="song-sheet-title">曲譜練習</h2>
+    <p class="section-help">點小節跳播，點音符可單獨試聽。</p>
+    <div class="song-sheet-grid">
+      <div class="song-block">
+        <h3>小節與伴奏和弦（教學編配）</h3>
+        <div id="song-bars" class="song-bars" aria-label="選擇小節"></div>
+      </div>
+      <div class="song-block">
+        <h3 id="song-tab-title">第 1 小節六線譜</h3>
+        <div id="song-tab-grid" class="song-tab-wrap" aria-label="旋律六線譜"></div>
+        <p class="song-tab-help">上方是最細的第 1 弦。0 代表空弦，格數下方標示音符拍長。</p>
+      </div>
+    </div>
+  </section>
+  <section class="fretboard" aria-labelledby="fret-title">
+    <div class="fret-head">
+      <div><h2 id="fret-title">互動指板</h2><p class="section-help">點音名試彈。每往琴身方向一格，音高就升半音。</p></div>
+      <div id="fret-range" class="fret-range" aria-label="指板範圍">
+        <button id="frets-low" type="button" aria-pressed="true">0–5 格</button>
+        <button id="frets-high" type="button" aria-pressed="false">6–12 格</button>
+      </div>
+    </div>
+    <div id="fret-grid" class="fret-grid" aria-label="六弦指板"></div>
+    <div class="under-fret"><span>0 格是空弦。紫色音名是選定和弦的指位。</span><span>鍵盤 1–6 可彈對應弦</span></div>
+  </section>
+</main>
+<footer><span>木吉他入門</span><span id="progress" aria-live="polite">測驗紀錄尚未建立</span></footer>
+<dialog id="pwa-dialog" class="pwa-dialog" aria-labelledby="pwa-dialog-title">
+  <form method="dialog" class="pwa-dialog-inner">
+    <h2 id="pwa-dialog-title">安裝吉他練習室</h2>
+    <p id="pwa-help">瀏覽器支援安裝時，可將吉他練習室加到主畫面。</p>
+    <p id="pwa-status" class="pwa-status" role="status">正在檢查離線狀態…</p>
+    <div class="pwa-dialog-actions">
+      <button id="pwa-prompt" type="button" class="primary" hidden>安裝到裝置</button>
+      <button class="secondary" type="submit">關閉</button>
+    </div>
+  </form>
+</dialog>
+<script src="./assets/three.js" defer></script>
+<script src="./assets/app.js" defer></script>
+<script src="./assets/pwa.js" defer></script>
+</body>
+</html>
